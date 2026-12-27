@@ -22,6 +22,29 @@ const STATE_KEY    = 'masar_journey_state_v1';
 const MESSAGES_KEY = 'masar_army_messages_v1';
 const READ_KEY     = 'masar_read_message_ids_v1';
 const DELETED_MESSAGES_KEY = 'masar_deleted_message_ids_v1';
+const CONTENT_CACHE_RESET_KEY = 'masar_content_cache_reset_v1';
+const CONTENT_CACHE_RESET_VERSION = '2026-12-27';
+const CONTENT_CACHE_KEYS = [
+  MESSAGES_KEY,
+  READ_KEY,
+  DELETED_MESSAGES_KEY,
+  'masar_daily_routine_v1',
+  'masar_quick_moods_v1',
+];
+
+export function resetLocalContentCachesOnce() {
+  if (typeof localStorage === 'undefined') return;
+
+  try {
+    if (localStorage.getItem(CONTENT_CACHE_RESET_KEY) === CONTENT_CACHE_RESET_VERSION) return;
+    CONTENT_CACHE_KEYS.forEach((key) => localStorage.removeItem(key));
+    localStorage.setItem(CONTENT_CACHE_RESET_KEY, CONTENT_CACHE_RESET_VERSION);
+  } catch (error) {
+    console.error('تعذر مسح بيانات المحتوى المحلية القديمة.', error);
+  }
+}
+
+resetLocalContentCachesOnce();
 
 export const DEFAULT_JOURNEY_STATE = {
   fastedDaysCount: 0,

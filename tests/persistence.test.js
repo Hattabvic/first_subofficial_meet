@@ -5,6 +5,7 @@ import {
   loadReadMessageIds,
   markMessageRead,
   persistMessageRead,
+  resetLocalContentCachesOnce,
   removeMessage,
   loadLocalMessages,
   saveLocalMessages,
@@ -51,6 +52,25 @@ test('read receipts persist on the matching message without changing other messa
     { id: 'message-2', sender: 'army', isRead: false },
   ]);
   assert.deepEqual(loadLocalMessages(), updated);
+});
+
+test('the one-time content reset clears content caches but preserves journey state', () => {
+  const storage = installMemoryStorage();
+  storage.set('masar_army_messages_v1', 'old messages');
+  storage.set('masar_read_message_ids_v1', 'old reads');
+  storage.set('masar_deleted_message_ids_v1', 'old deletions');
+  storage.set('masar_daily_routine_v1', 'old routine');
+  storage.set('masar_quick_moods_v1', 'old moods');
+  storage.set('masar_journey_state_v1', 'journey settings');
+
+  resetLocalContentCachesOnce();
+
+  assert.equal(storage.has('masar_army_messages_v1'), false);
+  assert.equal(storage.has('masar_read_message_ids_v1'), false);
+  assert.equal(storage.has('masar_deleted_message_ids_v1'), false);
+  assert.equal(storage.has('masar_daily_routine_v1'), false);
+  assert.equal(storage.has('masar_quick_moods_v1'), false);
+  assert.equal(storage.get('masar_journey_state_v1'), 'journey settings');
 });
 
 test('deleted message ids prevent a deleted message returning locally', async () => {
