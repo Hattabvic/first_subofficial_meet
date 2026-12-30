@@ -34,6 +34,7 @@ test('quick mood summary counts each configured mood', () => {
       ['happy_today', 2],
       ['miss_you', 1],
       ['left_work', 0],
+      ['want_hit_you', 0],
     ]
   );
 });
@@ -54,7 +55,7 @@ test('quick mood sends persist locally and reject unknown mood keys', async () =
   const entry = await sendQuickMood('miss_you');
   const entries = await loadQuickMoods(Date.now() + 1000);
 
-  assert.equal(entry.mood_label, 'وحشتني ❤️');
+  assert.equal(entry.mood_label, ' غيابك طال ياعم');
   assert.equal(entries[0].id, entry.id);
   await assert.rejects(() => sendQuickMood('unknown'), /اختيار المود غير معروف/);
 });

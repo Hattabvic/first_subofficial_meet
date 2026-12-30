@@ -157,7 +157,7 @@ export default function RetroMap({
             <p className="mb-2 text-center text-[10px] font-alexandria font-semibold text-rose-charcoal/60">
               مودك النهاردة؟
             </p>
-            <div className="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {QUICK_MOOD_OPTIONS.map((mood) => (
                 <button
                   key={mood.key}

@@ -10,8 +10,9 @@ const WEEK_IN_MS = 7 * 24 * 60 * 60 * 1000;
 export const QUICK_MOOD_OPTIONS = [
   { key: 'heavy_work_day', label: 'يوم تقيل في الشغل 😮‍💨' },
   { key: 'happy_today', label: 'مبسوطة النهاردة 😊' },
-  { key: 'miss_you', label: 'وحشتني ❤️' },
+  { key: 'miss_you', label: ' غيابك طال ياعم' },
   { key: 'left_work', label: 'سيبت الشغل' },
+  { key: 'want_hit_you', label: 'عايزة اضربك 😠' },
 ];
 
 export function filterQuickMoodsLastSevenDays(entries, now = Date.now()) {

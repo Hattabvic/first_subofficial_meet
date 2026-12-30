@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { BookOpen, Map, Mail } from 'lucide-react';
+import { BookOpen, Map, Mail, HelpCircle } from 'lucide-react';
 import FloatingBackground from './components/FloatingBackground.jsx';
 import ChaptersHub        from './components/ChaptersHub.jsx';
 import Chapter1Flow       from './components/Chapter1Flow.jsx';
@@ -7,6 +7,8 @@ import RetroMap           from './components/RetroMap.jsx';
 import ArmyMessages       from './components/ArmyMessages.jsx';
 import AdminPanel         from './components/AdminPanel.jsx';
 import DailyRoutineCard   from './components/DailyRoutineCard.jsx';
+import WelcomeTourModal   from './components/WelcomeTourModal.jsx';
+import PwaInstallTip      from './components/PwaInstallTip.jsx';
 import bowPinkImg         from './assets/bow-pink.png';
 import {
   getLocalDate,
@@ -36,6 +38,15 @@ import {
 } from './services/journeyStore';
 
 const PREVIEW_DATE_KEY = 'masar_journey_preview_date_v1';
+const TOUR_SEEN_KEY    = 'hasSeenTour_v1';
+
+function hasSeenTour() {
+  try {
+    return localStorage.getItem(TOUR_SEEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function loadPreviewDate() {
   try {
@@ -67,7 +78,17 @@ export default function App() {
   const [routineError, setRoutineError] = useState('');
   const [quickMoodEntries, setQuickMoodEntries] = useState([]);
   const [quickMoodError, setQuickMoodError] = useState('');
+  const [showTour, setShowTour] = useState(() => view !== 'admin' && !hasSeenTour());
   const readReceiptRequests = useRef(new Set());
+
+  const handleCloseTour = useCallback(() => {
+    setShowTour(false);
+    try {
+      localStorage.setItem(TOUR_SEEN_KEY, 'true');
+    } catch {
+      // Ignore storage failures so the modal still closes cleanly.
+    }
+  }, []);
 
   const setPreviewDate = useCallback((date) => {
     setPreviewDateState(date);
@@ -378,16 +399,33 @@ export default function App() {
             </nav>
           )}
 
-          <button
-            type="button"
-            onClick={handleSecretBowTap}
-            className="p-2 rounded-full bg-white/70 hover:bg-white border border-blush-100 shadow-sm transition-colors"
-            aria-label="فيونكة"
-          >
-            <img src={bowPinkImg} alt="Bow" className="w-6 h-auto drop-shadow-sm opacity-90" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {showNav && (
+              <button
+                type="button"
+                onClick={() => setShowTour(true)}
+                className="w-9 h-9 rounded-full bg-white/70 hover:bg-white border border-blush-100 shadow-sm flex items-center justify-center text-blush-600 transition-colors"
+                aria-label="جولة سريعة في الموقع"
+                title="جولة سريعة"
+              >
+                <HelpCircle size={17} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSecretBowTap}
+              className="p-2 rounded-full bg-white/70 hover:bg-white border border-blush-100 shadow-sm transition-colors"
+              aria-label="فيونكة"
+            >
+              <img src={bowPinkImg} alt="Bow" className="w-6 h-auto drop-shadow-sm opacity-90" />
+            </button>
+          </div>
         </header>
       )}
+
+      {/* ── Non-intrusive PWA Install Tip (hidden on Chapter 1 & Admin) ── */}
+      {showNav && <PwaInstallTip />}
 
       {/* ── Main Content Canvas (Spacious max-w-5xl Desktop-First) ── */}
       <main className="w-full max-w-5xl mx-auto relative z-10 flex-1">
@@ -494,6 +532,9 @@ export default function App() {
           })}
         </nav>
       )}
+
+      {/* ── First-Visit Welcome Tour Modal ── */}
+      <WelcomeTourModal isOpen={showTour} onClose={handleCloseTour} />
     </div>
   );
 }
